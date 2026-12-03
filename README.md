@@ -7,6 +7,7 @@ Reusable agent skills maintained by Appstrax. Each skill lives in its own folder
 | Skill | Purpose | Setup and usage |
 | --- | --- | --- |
 | `cadence` | Create code-informed tickets and implement them through reviewed pull requests using Cadence MCP. | [Cadence README](skills/cadence/README.md) |
+| `doc-checker` | Check docs against code in a browser, find missing docs, and raise Cadence tickets. | [Doc checker README](skills/doc-checker/README.md) |
 
 ## Install
 
@@ -42,7 +43,7 @@ appstrax-skills/
         └── references/               # Workflow details loaded when needed
 ```
 
-Add each future skill as a sibling: `skills/<skill-name>/`. Only Cadence exists today. The `skills/` convention lets installers discover multiple skills while `--skill <name>` selects the desired one.
+Add each future skill as a sibling: `skills/<skill-name>/`. The `skills/` convention lets installers discover multiple skills while `--skill <name>` selects the desired one.
 
 Keep each skill self-contained: runtime instructions, references, scripts, and assets it needs must live inside its folder. Installers may copy only that folder. Keep repository-wide documentation at the root and skill-specific documentation with its skill. Create optional `scripts/`, `assets/`, or `agents/` directories only when a skill needs them; do not create empty placeholder skills.
 
