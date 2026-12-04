@@ -1,17 +1,20 @@
 # Browser runs
 
-Alignment against the live product is checked in a browser on a **test site**. Browser runs are required for `audit`, and for `check` when a preview or test URL exists.
+Alignment against the live product is checked in a browser on a **test site**. The browser run is **never skipped**, except when no browser tool is available (see Tools). A doc that failed style still gets its browser run. Nothing else is a reason to skip it: a missing preview URL or an expired sign-in is `blocked`, and is reported as such.
 
 ## Tools
 
-- **Playwright MCP** is required. **Claude in Chrome** is the fallback when Playwright is unavailable.
-- Check at the start that one is available. If neither is, stop and say so. Do not continue by reading code only.
-- Read text accessibility snapshots, not screenshots.
-- Reuse saved scripts from `scripts/` under the project's `docs-automation/` folder when they exist. Save passing runs as scripts. If a script is missing or fails, follow the documented steps adaptively from the accessibility tree and record where they diverge.
+- **Claude in Chrome comes first** when the agent has it. **Playwright MCP is the backup**, and the only option for agents without Claude in Chrome.
+- Check at the start which one is available, and tell the user which one the run will use.
+- **If neither is available, the browser run is skipped** and nothing else is. Say so at the top of the report. Every affected doc gets `browser_check: not_run` and is never marked passing. Other checks and their tickets still run.
+- Read text snapshots (the page's accessibility tree or text), not screenshots.
+- Follow the documented steps adaptively from the page and record where they diverge.
+- Nothing is saved between runs: no scripts, no results, no session data.
+- Claude in Chrome acts in the user's real browser with their own sign-ins. Use it only on the confirmed test site. Never open other sites, accounts or tabs of the user's.
 
 ## Test site
 
-- A test site URL is **required before any browsing starts**. Take it from the command, or from `test_url` in config. Never guess it from the docs, the code or the live product.
+- A test site URL is **required before any browsing starts**. Take it from the command or `DOC_CHECKER_TEST_URL`, or ask. Never guess it from the docs, the code or the live product.
 - Show the host to the user and ask them to confirm it is a test environment. Stop if the host looks like production and the user has not confirmed otherwise.
 - Browser runs never submit anything that changes data. Cancel at the last step. Take the result of saving from the code.
 
@@ -20,12 +23,9 @@ Alignment against the live product is checked in a browser on a **test site**. B
 Docs are tested behind sign-in, so a signed-in session is required before the first doc runs.
 
 1. **Manual sign-in (default).** Open the test site and pause. Ask the user to sign in themselves in that browser session, then say when they are done. Never ask for passwords in chat and never type them.
-2. **Saved session (optional).** The user may keep a signed-in browser profile or session state. It must live outside the repo or be gitignored. Reuse it only for the test site it was made for.
-3. **Env file (opt-in, Playwright only).** The user may provide test-account credentials in a gitignored env file, used by a saved sign-in script that reads the values itself. Rules:
-   - Test accounts on the test site only, never production or real users.
-   - The agent reads the variable names from config, never the values, and never prints them.
-   - Accounts with two-factor sign-in always use manual sign-in.
-   - Never commit the env file. If it is not gitignored, stop and say so.
+2. **Already signed in.** If the browser is already signed in to the test site, ask the user to confirm it is the right account and role, then reuse it. Never reuse a session for any other site.
+
+The skill never stores, reads or types credentials, and keeps no session data.
 
 ### Role
 
@@ -33,11 +33,11 @@ If a doc has `requires_role`, tell the user which role to sign in as before runn
 
 ### Expiry
 
-If a run lands on a login page, pause and ask the user to sign in again. If they cannot, record the doc as `blocked`, not `fail`. A `blocked` doc never raises a ticket.
+If a run lands on a login page, pause and ask the user to sign in again. If they cannot, record the doc as `blocked`, not `fail`, and list it in the summary. A `blocked` doc never raises a ticket and is never marked passing.
 
 ## Alignment check by type
 
-Run every doc in a browser where it describes something visible, then compare with the code.
+Every doc gets a browser run. What the run covers depends on the type. Then compare with the code.
 
 | Type | Browser run | Code |
 |---|---|---|
@@ -49,7 +49,7 @@ If the code and doc disagree, the code is right.
 
 ## Evidence
 
-Record per doc in state: `browser_check` (`pass`, `fail`, `blocked` or `not_run`), the step where it diverged, and the quoted doc text plus what the browser or code showed. A ticket quotes the doc line and the run or code result.
+Keep per doc, for the run's report and any ticket: the browser result (`pass`, `fail`, `blocked` or `not_run`), the step where it diverged, and the quoted doc text plus what the browser or code showed. A ticket quotes the doc line and the run or code result. Nothing is written to disk.
 
 A content ticket needs evidence: a statement the code contradicts, or a documented step that fails in a browser run.
 

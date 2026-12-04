@@ -1,6 +1,6 @@
 # Style check
 
-Runs only after the format check passes, on the same doc. The rules are in [style-guide.md](style-guide.md). Every finding cites its rule ID. A project may extend the Terms and Avoid lists in its config (see [setup](setup.md)); treat those entries as part of the guide.
+Runs only after the structure check passes, on the same doc. It is part of both `/doc-checker format` and `audit`. The rules are in [style-guide.md](style-guide.md). Every finding cites its rule ID. If the user states extra terms or avoided words for the run, treat them as part of the guide for that run only.
 
 1. **Scope.** Check prose only. Skip code blocks, inline code, URLs, and UI labels quoted exactly as the product shows them.
 2. **Error rules (S1 to S12).** Check each rule's test. Report each finding as rule ID, line, exact text and corrected text. Report at most one finding per rule per sentence.

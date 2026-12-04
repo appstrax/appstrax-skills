@@ -1,6 +1,10 @@
-# Format check
+# Format command
 
-**Spec version: 1.** Bump this number whenever any file in `specs/` changes. State records the version each pass was made under, so a change invalidates old passes and every doc needs `format` again before `audit` or `check`.
+`/doc-checker format` runs two checks on each doc, in this order: the **structure check** (below), then the **style check** ([style check](style-check.md)). Neither needs a browser. Every doc is checked fresh each time; the skill keeps no record of earlier passes.
+
+When other files say "the format check" or the "format gate", they mean the structure check alone.
+
+## Structure check
 
 Every check is mechanical. If deciding needs judgment (is this title clear, is this description good), it passes.
 
@@ -13,18 +17,24 @@ Every check is mechanical. If deciding needs judgment (is this title clear, is t
 
 If a doc has no `doc_type`, infer the type from its structure to find which spec to quote, and report the missing field as the failure.
 
+## Style check
+
+Run the [style check](style-check.md) on every doc that **passed** the structure check. A doc that failed structure gets `style: not_run`, because style is only checked on a doc in the right shape. Error rules (S1 to S12) can fail the doc; warning rules (W1 to W7) are listed as notes only.
+
 ## Report
 
-One line per doc: path, type, `pass` or `fail`, and each failed check with the exact heading or field that decided it.
-
-Record `format_check` and `format_spec_version` in state for every doc checked.
+One line per doc: path, type, structure `pass` or `fail`, style `pass`, `fail` or `not_run`, and each failed check with the exact heading, field, or style finding (rule ID, line, exact text, corrected text) that decided it. End with counts.
 
 ## Reformat proposals
 
-For each failing doc, propose the reformatted doc as a diff. Keep the slug, title and facts: only move and relabel content. Content that fits no section goes in the report as a note, not in the fix. Apply the spec's template.
+For each doc that failed the structure check, propose the reformatted doc as a diff. Keep the slug, title and facts: only move and relabel content. Content that fits no section goes in the report as a note, not in the fix. Apply the spec's template.
 
-`format` raises one reformat ticket per failing doc, after the user confirms (see [tickets](tickets.md)).
+Raise tickets only after the user confirms, and dedupe first (see [tickets](tickets.md)):
+
+- A doc that failed structure: one reformat ticket, as above.
+- A doc that passed structure but failed style: one `[<slug>] Fix style errors` ticket, as in [style check](style-check.md).
+- A doc never gets both from one run, since style isn't checked on a doc that failed structure.
 
 ## Scope
 
-`format` with no path checks every doc under the docs root, whatever its recorded status. With a path, only that file or folder.
+`format` with no path checks every doc under the docs root. With a path, only that file or folder.

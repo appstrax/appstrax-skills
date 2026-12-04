@@ -1,37 +1,40 @@
 ---
 name: doc-checker
-description: Check documentation against code. Use when the user runs /doc-checker to format-check docs, audit existing docs in a browser against a test site, check open pull requests for docs drift and missing docs, or set up and report on that process. Raises Cadence tickets; never edits docs or code.
-argument-hint: "format [path] | audit [file/folder] | check [PR] | status | setup"
+description: Check documentation against code. Use when the user runs /doc-checker to format- and style-check docs, audit existing docs in a browser against a test site, check open pull requests for docs drift and missing docs, or set up and report on that process. Raises Cadence tickets; edits only a passing doc's verification dates; never edits code.
+argument-hint: "format [path] | audit [file/folder] | pr-review [PR] | status | setup"
 ---
 
 # Doc checker
 
 Checks that documentation still matches the code. **Code is the source of truth**: never change code to match docs.
 
-This skill reports. It never edits docs or code, never commits, never opens PRs. Every issue becomes a Cadence ticket with a proposed fix, and the ticket tells whoever picks it up to open the PR in the docs repo.
+This skill reports. It never edits code and never edits a doc, except to stamp `last_verified` and `verified_commit` in the frontmatter of a doc that passed every check (see [verification](references/verification.md)). It never commits, never opens PRs. Every issue becomes a Cadence ticket with a proposed fix, and the ticket tells whoever picks it up to open the PR in the docs repo.
 
 It runs only when the user starts it. It has no triggers of its own.
 
 ## Requirements
 
-- **`DOC_CHECKER_DOCS_REPO`**: environment variable holding the local path of the docs repo. Required for every command, with no fallback. All config, state and docs are read from and written to that repo, whatever directory the skill is started in. If it is unset, or the path is not a git repo, stop and tell the user to set it. Never guess a path or fall back to the current directory.
-- A browser tool: **Playwright MCP** (required), or Claude in Chrome as the fallback. Read text snapshots (accessibility tree), not screenshots. See [browser](references/browser.md).
-- A **test site URL** provided by the user. See [browser](references/browser.md).
+- **`DOC_CHECKER_DOCS_REPO`**: environment variable holding the local path of the docs repo. Required for every command, with no fallback. The docs are read from that repo, whatever directory the skill is started in. If it is unset (and the user has not given the path in the command), or the path is not a git repo, stop and tell the user to set it. Never guess a path or fall back to the current directory.
+- **Confirm the docs repo once per conversation.** Before the first command, show the resolved path, the repo's `origin` remote name and its current branch, and ask the user to confirm it is the right project. Do nothing else until they say yes. If they say no, stop and point them to [setup](references/setup.md) to set the variable per project, or ask for the path directly. Do not ask again in the same conversation unless the variable's value changes. The same applies before the skill stamps any doc.
+- A browser tool: **Claude in Chrome** first, **Playwright MCP** as the backup. The browser run is never skipped unless neither is available. See [browser](references/browser.md).
+- A **test site URL** provided by the user, in the command, `DOC_CHECKER_TEST_URL`, or when asked. See [browser](references/browser.md).
 - **The `cadence` skill and its MCP server. Required for every command**, not only when raising tickets. Before any command, verify the Cadence MCP is connected and `whoami` succeeds. If not, stop and say so; do not run a report-only version. See [tickets](references/tickets.md).
-- `gh` access to the docs and code repos, for `check`.
-- Project config. See [setup](references/setup.md).
+- `gh` access to the docs and code repos, for `pr-review`.
+- Optional environment variables for the docs root, test URL, code repos and Cadence project. See [setup](references/setup.md).
 
-If config is missing, or a requirement is not met, say which one and run [setup](references/setup.md). Do not guess ids, URLs or paths.
+The skill is **stateless**: it keeps no config, state or script files and writes nothing to any repo. Every run checks fresh. Anything it needs that is not in the environment, it asks for.
+
+If a requirement is not met, say which one and run [setup](references/setup.md). Do not guess ids, URLs or paths.
 
 ## Route the request
 
 | Command | Does | Read |
 |---|---|---|
-| `format [path]` | Format check on all docs, or the path. Report only. | [format check](references/format-check.md) |
-| `audit [file/folder]` | For each existing doc in scope: format gate, style, alignment with code, browser run. Then a gap search for missing docs in that area. | [audit](references/audit.md) |
-| `check [PR]` | The PR flow: docs that open code PRs will drift, docs PRs, and missing docs for new features. With no argument, list open PRs and ask which to check. | [PR check](references/pr-check.md) |
-| `status` | Read-only report from the state file. No browser. | [state](references/state.md) |
-| `setup` | Create or verify config, browser, `gh` and Cadence access. | [setup](references/setup.md) |
+| `format [path]` | Structure check, then style check, on all docs or the path. No browser. | [format check](references/format-check.md) |
+| `audit [file/folder]` (add `--stale` to select docs not verified in 14 days) | For each existing doc in scope: format gate, style, alignment with code, browser run. Then a gap search for missing docs in that area. | [audit](references/audit.md) |
+| `pr-review [PR]` | The PR flow: docs that open code PRs will drift, docs PRs, and missing docs for new features. With no argument, list open PRs and ask which to check. | [PR review](references/pr-review.md) |
+| `status` | Read-only report built live from a format check, each doc's `last_verified`, and Cadence tickets. No browser. | [status](references/status.md) |
+| `setup` | Verify the docs repo, Cadence, browser, test site and `gh` access. | [setup](references/setup.md) |
 
 Natural-language requests with these meanings use the same routes. If the intended action is unclear, ask.
 
@@ -39,12 +42,13 @@ Natural-language requests with these meanings use the same routes. If the intend
 
 ## Order of checks
 
-Every doc goes through the same stages, in this order. A doc that fails a stage skips the rest.
+Every doc goes through the same stages, in this order.
 
-1. **Format check.** Required before anything else. `audit` and `check` refuse a doc whose recorded format check is not `pass` under the current spec version, and tell the user to run `/doc-checker format`.
-2. **Style check.** Only on a doc that passed format. See [style check](references/style-check.md).
-3. **Alignment check and browser run.** Code against doc, then the documented steps in the browser on the test site. See [browser](references/browser.md).
+1. **Format check (structure).** Required before anything else. `audit` and `pr-review` run it first on each doc in scope and refuse any doc that fails it, telling the user to run `/doc-checker format`.
+2. **Style check.** See [style check](references/style-check.md).
+3. **Alignment check and browser run.** Code against doc, then the documented steps in the browser on the test site. **Never skipped**, even when style failed. The only exception is no browser tool being available. See [browser](references/browser.md).
 4. **Ticket.** Only when a check failed or there is hard evidence. See [tickets](references/tickets.md).
+5. **Stamp.** A doc that passed everything gets its verification dates written. See [verification](references/verification.md).
 
 ## Rules that always apply
 
@@ -60,6 +64,6 @@ Every doc goes through the same stages, in this order. A doc that fails a stage 
 ## Gaps and drift
 
 - `audit` finds missing docs by **area**: features in the code or on the test site, within the area the audited docs cover, that none of them describe.
-- `check` finds missing docs by **change**: user-facing features added in the PR that no doc describes.
+- `pr-review` finds missing docs by **change**: user-facing features added in the PR that no doc describes.
 
 Both use [missing docs](references/missing-docs.md).

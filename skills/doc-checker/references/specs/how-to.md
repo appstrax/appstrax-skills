@@ -14,8 +14,8 @@ Every check is mechanical: a field or heading is there with the exact text below
 | `relates_to` | required | Repo and code paths this doc describes. |
 | `description` | optional | One line. |
 | `requires_role` | optional | The account role needed to run the doc in a browser, such as `admin`. |
-| `last_verified` | optional | Set by whoever resolves a ticket for this doc. |
-| `verified_commit` | optional | Set by whoever resolves a ticket for this doc. |
+| `last_verified` | optional | `YYYY-MM-DD`. Set by the checker when the doc passes every check, or by whoever resolves a ticket for it. See [verification](../verification.md). |
+| `verified_commit` | optional | Code repo commit checked. Set the same way. |
 
 ## Sections (in order)
 
