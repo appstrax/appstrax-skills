@@ -60,7 +60,7 @@ Every doc goes through the same stages, in this order.
 - Preserve a doc's identity in every proposed fix: keep its slug, goal and inbound links. Prefer targeted edits to rewrites.
 - Before proposing a fix, apply it mentally and re-run the format and style error rules on the fixed text. It must pass both.
 - Never edit `style-guide.md` to make a doc pass. If a rule seems wrong, say so on the ticket.
-- Browser runs never submit anything that changes data. Cancel at the last step and take the result of saving from the code.
+- Browser runs may create, save and submit data on the confirmed test site, following each how-to to its result. Never on production, and every change is listed in the run report. See [browser](references/browser.md).
 - Show findings and ask before raising tickets. Never raise tickets in bulk without confirmation.
 - Keep token use low: text snapshots, one doc at a time, and a summary table at the end of any multi-doc run.
 

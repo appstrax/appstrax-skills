@@ -16,7 +16,12 @@ Alignment against the live product is checked in a browser on a **test site**. T
 
 - A test site URL is **required before any browsing starts**. Take it from the command or `DOC_CHECKER_TEST_URL`, or ask. Never guess it from the docs, the code or the live product.
 - Show the host to the user and ask them to confirm it is a test environment. Stop if the host looks like production and the user has not confirmed otherwise.
-- Browser runs never submit anything that changes data. Cancel at the last step. Take the result of saving from the code.
+- Browser runs follow each documented how-to through to its result, including steps that create, save or submit data. The user's confirmation of the test site is also their approval for those changes, so the run does not stop to ask at each one.
+- Guardrails, all required:
+  - Only on the confirmed test site. Never on a production host, even if a step seems to lead there.
+  - Purchases and payments are allowed when a documented step makes them, since the run only ever uses test sites.
+  - Name records the run creates so they are easy to find, for example with a `doc-checker test` prefix, and list every change in the run report (what was created, saved or submitted, and where). The skill keeps no files, so the report is the only record for cleanup.
+  - If a change fails or leaves the account in an unexpected state, stop the run and say so in the report.
 
 ## Sign-in
 

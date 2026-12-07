@@ -18,7 +18,7 @@ Agent skill that checks documentation against code, using a browser on a test si
 
 - The local path of your docs repo as `DOC_CHECKER_DOCS_REPO`, given in a `.doc-checker.env` file in your working folder (`setup` creates it after asking), or as an environment variable. Required for every command.
 - Claude in Chrome (used first), or Playwright MCP as the backup. The browser run is never skipped unless neither is available.
-- A test site URL. Browser runs never use a production site and never submit data.
+- A test site URL. Browser runs never use a production site. On the test site they create, save, submit and purchase as the docs describe, and list every change in the report.
 - A signed-in browser session on the test site. You sign in yourself when asked, or reuse a session you are already signed in with. The skill never stores or types credentials. See [browser](references/browser.md).
 - The [cadence](../cadence/README.md) skill and MCP server, required for every command. Install it together with this skill:
 
