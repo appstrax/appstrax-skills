@@ -2,6 +2,8 @@
 name: doc-checker
 description: Check documentation against code. Use when the user runs /doc-checker to format- and style-check docs, audit existing docs in a browser against a test site, check open pull requests for docs drift and missing docs, or set up and report on that process. Raises Cadence tickets; edits only a passing doc's verification dates; never edits code.
 argument-hint: "format [path] | audit [file/folder] | pr-review [PR] | status | setup"
+metadata:
+  version: "0.1.0"
 ---
 
 # Doc checker
@@ -16,6 +18,7 @@ It runs only when the user starts it. It has no triggers of its own.
 
 - **`DOC_CHECKER_DOCS_REPO`**: the local path of the docs repo, from the command, from `.doc-checker.env` in the folder the agent is working in, or from an environment variable of the same name (in that order). Required for every command, with no fallback. The docs are read from that repo, whatever directory the skill is started in. If it is not set in any of those places, or the path is not a git repo, stop and run [setup](references/setup.md), which creates the settings file after asking. Never guess a path or fall back to the current directory.
 - **Confirm the docs repo once per conversation.** Before the first command, show the resolved path, the repo's `origin` remote name and its current branch, and ask the user to confirm it is the right project. Do nothing else until they say yes. If they say no, stop and run [setup](references/setup.md) to set it for this project, or ask for the path directly. Do not ask again in the same conversation unless the value changes. The same applies before the skill stamps any doc.
+- **Version check.** After the docs repo is confirmed, check once per conversation whether a newer version of this skill exists, and tell the user if so. It never blocks the command. See [updates](references/updates.md).
 - A browser tool: **Claude in Chrome** first, **Playwright MCP** as the backup. The browser run is never skipped unless neither is available. See [browser](references/browser.md).
 - A **test site URL** provided by the user, in the command, `DOC_CHECKER_TEST_URL`, or when asked. See [browser](references/browser.md).
 - **The `cadence` skill and its MCP server. Required for every command**, not only when raising tickets. Before any command, verify the Cadence MCP is connected and `whoami` succeeds. If not, stop and say so; do not run a report-only version. See [tickets](references/tickets.md).

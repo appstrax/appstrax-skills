@@ -28,6 +28,17 @@ Agent skill that checks documentation against code, using a browser on a test si
 - `gh` access to the docs and code repos.
 - Optional settings for the docs root, test URL, code repos and Cadence project. See [setup](references/setup.md).
 
+## Version and updates
+
+The current version is `metadata.version` in [SKILL.md](SKILL.md), and [RELEASE-NOTES.md](RELEASE-NOTES.md) lists what changed in each. Releases are tagged `doc-checker-v<version>`. The skill checks once per conversation whether a newer tag exists and tells you; it never updates itself. To update:
+
+```sh
+npx skills update doc-checker -p   # project install
+npx skills update doc-checker -g   # global install
+```
+
+Restart your agent session afterwards. A symlinked install updates as soon as the files change.
+
 ## Docs it expects
 
 Plain Markdown with frontmatter (`doc_type`, `slug`, `title`, `relates_to`) and the section structure in [references/specs/](references/specs/). The style rules are in [style-guide.md](references/style-guide.md).
