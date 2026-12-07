@@ -16,7 +16,7 @@ Agent skill that checks documentation against code, using a browser on a test si
 
 ## Requirements
 
-- Environment variable `DOC_CHECKER_DOCS_REPO` set to the local path of your docs repo. Required for every command.
+- The local path of your docs repo as `DOC_CHECKER_DOCS_REPO`, given in a `.doc-checker.env` file in your working folder (`setup` creates it after asking), or as an environment variable. Required for every command.
 - Claude in Chrome (used first), or Playwright MCP as the backup. The browser run is never skipped unless neither is available.
 - A test site URL. Browser runs never use a production site and never submit data.
 - A signed-in browser session on the test site. You sign in yourself when asked, or reuse a session you are already signed in with. The skill never stores or types credentials. See [browser](references/browser.md).
@@ -26,7 +26,7 @@ Agent skill that checks documentation against code, using a browser on a test si
   npx skills add appstrax/appstrax-skills --skill cadence --skill doc-checker
   ```
 - `gh` access to the docs and code repos.
-- Optional environment variables for the docs root, test URL, code repos and Cadence project. See [setup](references/setup.md).
+- Optional settings for the docs root, test URL, code repos and Cadence project. See [setup](references/setup.md).
 
 ## Docs it expects
 
@@ -34,7 +34,7 @@ Plain Markdown with frontmatter (`doc_type`, `slug`, `title`, `relates_to`) and 
 
 ## Stateless
 
-The skill keeps no config, state or script files. Every run checks fresh. Cadence records what was raised, and each doc's `last_verified` and `verified_commit` record when it last passed.
+The skill keeps no results, state or script files. Every run checks fresh. The only files it writes are the doc stamps and the `.doc-checker.env` settings file, both after asking. The settings file is excluded from git locally (in `.git/info/exclude`) and is never part of your codebase. Cadence records what was raised, and each doc's `last_verified` and `verified_commit` record when it last passed.
 
 ## Limitations
 

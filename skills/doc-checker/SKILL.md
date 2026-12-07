@@ -14,15 +14,15 @@ It runs only when the user starts it. It has no triggers of its own.
 
 ## Requirements
 
-- **`DOC_CHECKER_DOCS_REPO`**: environment variable holding the local path of the docs repo. Required for every command, with no fallback. The docs are read from that repo, whatever directory the skill is started in. If it is unset (and the user has not given the path in the command), or the path is not a git repo, stop and tell the user to set it. Never guess a path or fall back to the current directory.
-- **Confirm the docs repo once per conversation.** Before the first command, show the resolved path, the repo's `origin` remote name and its current branch, and ask the user to confirm it is the right project. Do nothing else until they say yes. If they say no, stop and point them to [setup](references/setup.md) to set the variable per project, or ask for the path directly. Do not ask again in the same conversation unless the variable's value changes. The same applies before the skill stamps any doc.
+- **`DOC_CHECKER_DOCS_REPO`**: the local path of the docs repo, from the command, from `.doc-checker.env` in the folder the agent is working in, or from an environment variable of the same name (in that order). Required for every command, with no fallback. The docs are read from that repo, whatever directory the skill is started in. If it is not set in any of those places, or the path is not a git repo, stop and run [setup](references/setup.md), which creates the settings file after asking. Never guess a path or fall back to the current directory.
+- **Confirm the docs repo once per conversation.** Before the first command, show the resolved path, the repo's `origin` remote name and its current branch, and ask the user to confirm it is the right project. Do nothing else until they say yes. If they say no, stop and run [setup](references/setup.md) to set it for this project, or ask for the path directly. Do not ask again in the same conversation unless the value changes. The same applies before the skill stamps any doc.
 - A browser tool: **Claude in Chrome** first, **Playwright MCP** as the backup. The browser run is never skipped unless neither is available. See [browser](references/browser.md).
 - A **test site URL** provided by the user, in the command, `DOC_CHECKER_TEST_URL`, or when asked. See [browser](references/browser.md).
 - **The `cadence` skill and its MCP server. Required for every command**, not only when raising tickets. Before any command, verify the Cadence MCP is connected and `whoami` succeeds. If not, stop and say so; do not run a report-only version. See [tickets](references/tickets.md).
 - `gh` access to the docs and code repos, for `pr-review`.
-- Optional environment variables for the docs root, test URL, code repos and Cadence project. See [setup](references/setup.md).
+- Optional settings for the docs root, test URL, code repos and Cadence project, from the same places. See [setup](references/setup.md).
 
-The skill is **stateless**: it keeps no config, state or script files and writes nothing to any repo. Every run checks fresh. Anything it needs that is not in the environment, it asks for.
+The skill is **stateless**: it keeps no results, state or script files. Every run checks fresh. Its only files are the doc stamps ([verification](references/verification.md)) and the `.doc-checker.env` settings file that `setup` creates in the working folder after asking, which is excluded locally from git and is never part of the codebase. Anything it needs that is not set, it asks for.
 
 If a requirement is not met, say which one and run [setup](references/setup.md). Do not guess ids, URLs or paths.
 
