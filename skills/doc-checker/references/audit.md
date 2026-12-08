@@ -7,8 +7,9 @@
 1. Setup checks pass: docs repo, Cadence, and a browser tool (see [setup](setup.md), [browser](browser.md)).
 2. Test site URL provided and confirmed; user signed in (see [browser](browser.md)).
 3. Resolve the scope to a list of docs. With no argument, ask which file or folder; do not default to everything. `--stale` selects every doc under the docs root whose `last_verified` is missing or more than 14 days ago.
-4. If the scope is more than 10 docs, say how many and ask before continuing.
-5. Group the docs by `requires_role` so sign-in happens once per role.
+4. Assess every doc in scope for whether it can run: its prerequisites, its required role, and whether the browser can reach its steps. Record each as runnable or blocked before the run starts.
+5. If the scope is more than 10 docs, say how many and ask before continuing.
+6. Group the docs by `requires_role` so sign-in happens once per role.
 
 ## Per doc
 
@@ -16,12 +17,15 @@ Isolate each doc: one failure never stops the rest. Between docs, do not ask whe
 
 Partial results are not checkpoints. A finished doc, a finished browser step, a failed check, or a finished role group does not end the run or prompt a question. Record the result and go straight to the next step. The only confirmations are the gates in this file and [browser](browser.md).
 
-A **blocker** is anything that stops one doc from being checked right now: an expired sign-in, a page that won't load, a test site that is down. When a doc hits a blocker:
+A **blocker** is anything that stops one doc from being checked: a page that won't load, a missing fork or record, a test site error. A blocker is recorded, never a stop:
 
-1. Mark it `blocked` with the reason, and move on to the next doc.
-2. Work through every unblocked doc first, so the run finishes as much as it can.
-3. At the end, retry the blocked docs once. Ask the user to fix the blocker only if the retry is still blocked, and ask once for all of them, not per doc.
-4. Any doc still blocked stays in the summary as `blocked`, with its reason.
+1. Mark the doc `blocked` with the reason and the step where it stopped, record it as an issue, and move on to the next doc.
+2. Work through every other doc first.
+3. At the end, retry each blocked doc once, without asking. Any doc still blocked stays in the summary as `blocked`, with its issue.
+
+A **discrepancy** is a label, name, or detail that differs from the product or the code. Record it as an issue with its evidence and continue. A discrepancy that does not stop the task is a flag ([browser](browser.md)). Recording an issue never stops the run.
+
+For each doc, in order:
 
 1. **Format gate.** Run the [format check](format-check.md) on the doc now. If it fails, do not audit it: list it under "needs `/doc-checker format`" with the failed checks.
 2. **Style check** ([style check](style-check.md)).

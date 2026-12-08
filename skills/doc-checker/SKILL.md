@@ -62,7 +62,8 @@ Every doc goes through the same stages, in this order.
 - Never edit `style-guide.md` to make a doc pass. If a rule seems wrong, say so on the ticket.
 - Browser runs may create, save and submit data on the confirmed test site, following each how-to to its result. Never on production, and every change is listed in the run report. See [browser](references/browser.md).
 - Show findings and ask before raising tickets. Never raise tickets in bulk without confirmation.
-- Keep token use low: text snapshots, one doc at a time, and a summary table at the end of any multi-doc run.
+- Keep token use low by using text snapshots and one doc at a time. Token savings never justify skipping a step.
+- **Stop rule.** Stop only for: a missing sign-in, a decision only the user can make (raising tickets, stamping docs), or an action that is hard to undo outside the test site. Blockers, failures and discrepancies are recorded as issues and the run continues. Length, effort, or the number of remaining docs are never reasons to stop. If you stop, say what is left and why.
 
 ## Gaps and drift
 
