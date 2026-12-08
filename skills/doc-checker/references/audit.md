@@ -12,7 +12,16 @@
 
 ## Per doc
 
-Isolate each doc: one failure never stops the rest.
+Isolate each doc: one failure never stops the rest. Between docs, do not ask whether to continue. Only the gates in this file and [browser](browser.md) stop the run.
+
+Partial results are not checkpoints. A finished doc, a finished browser step, a failed check, or a finished role group does not end the run or prompt a question. Record the result and go straight to the next step. The only confirmations are the gates in this file and [browser](browser.md).
+
+A **blocker** is anything that stops one doc from being checked right now: an expired sign-in, a page that won't load, a test site that is down. When a doc hits a blocker:
+
+1. Mark it `blocked` with the reason, and move on to the next doc.
+2. Work through every unblocked doc first, so the run finishes as much as it can.
+3. At the end, retry the blocked docs once. Ask the user to fix the blocker only if the retry is still blocked, and ask once for all of them, not per doc.
+4. Any doc still blocked stays in the summary as `blocked`, with its reason.
 
 1. **Format gate.** Run the [format check](format-check.md) on the doc now. If it fails, do not audit it: list it under "needs `/doc-checker format`" with the failed checks.
 2. **Style check** ([style check](style-check.md)).
@@ -27,7 +36,7 @@ After the docs, look for features in the **area** the audited docs cover that no
 
 ## Summary
 
-Show one table: doc, type, format, style, browser, result. Below it list findings, then blocked docs, then missing-doc candidates.
+Show one table: doc, type, format, style, browser, result. Below it list findings, then flags (see [browser](browser.md)), then blocked docs, then missing-doc candidates.
 
 ## Tickets
 

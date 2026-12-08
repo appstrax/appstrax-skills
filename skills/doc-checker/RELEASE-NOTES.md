@@ -2,6 +2,10 @@
 
 Newest first. The skill's version is in `metadata.version` in [SKILL.md](SKILL.md). Each release is tagged `doc-checker-v<version>` in the skills repo.
 
+## 0.1.1
+
+- `audit` no longer pauses between docs to ask whether to continue. Only the documented gates (docs repo confirmation, scope over 10 docs, test site confirmation, sign-in, tickets, stamping) stop the run.
+
 ## 0.1.0 (first draft)
 
 Not yet tested against a real project.

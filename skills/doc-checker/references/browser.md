@@ -16,7 +16,7 @@ Alignment against the live product is checked in a browser on a **test site**. T
 
 - A test site URL is **required before any browsing starts**. Take it from the command or `DOC_CHECKER_TEST_URL`, or ask. Never guess it from the docs, the code or the live product.
 - Show the host to the user and ask them to confirm it is a test environment. Stop if the host looks like production and the user has not confirmed otherwise.
-- Browser runs follow each documented how-to through to its result, including steps that create, save or submit data. The user's confirmation of the test site is also their approval for those changes, so the run does not stop to ask at each one.
+- The test site is a test environment. Browser runs follow each documented how-to through to its result, including any step that creates, saves, submits, or otherwise changes data. The user's confirmation of the test site is their approval for all of it. Do not ask before making changes, and do not ask which existing record, account, or resource to use. Where a how-to needs something that does not exist yet, create it.
 - Guardrails, all required:
   - Only on the confirmed test site. Never on a production host, even if a step seems to lead there.
   - Purchases and payments are allowed when a documented step makes them, since the run only ever uses test sites.
@@ -38,7 +38,7 @@ If a doc has `requires_role`, tell the user which role to sign in as before runn
 
 ### Expiry
 
-If a run lands on a login page, pause and ask the user to sign in again. If they cannot, record the doc as `blocked`, not `fail`, and list it in the summary. A `blocked` doc never raises a ticket and is never marked passing.
+If a run lands on a login page, record the doc as `blocked`, not `fail`, and move on without pausing. Blocked docs are retried at the end of the run (see [audit](audit.md)). If the user signs in again then, run them; if not, leave them in the summary. A `blocked` doc never raises a ticket and is never marked passing.
 
 ## Alignment check by type
 
@@ -57,6 +57,15 @@ If the code and doc disagree, the code is right.
 Keep per doc, for the run's report and any ticket: the browser result (`pass`, `fail`, `blocked` or `not_run`), the step where it diverged, and the quoted doc text plus what the browser or code showed. A ticket quotes the doc line and the run or code result. Nothing is written to disk.
 
 A content ticket needs evidence: a statement the code contradicts, or a documented step that fails in a browser run.
+
+## Flags
+
+A **flag** is a mismatch that does not stop a reader from doing the task. It is not a `fail`. Examples: a UI label named slightly differently in the doc (the doc says "Access Logs", the tab is "Access", and it shows what the doc describes), an outdated icon or colour description, or a step that works but in a different order than the UI shows.
+
+- A flag is listed in the summary under "Flags", with the doc line, the UI text or code result, and the suggested wording.
+- A flag does not fail the browser check and does not block a doc from passing. It also raises no ticket by itself.
+- If a flag is part of a larger real failure (the step cannot be completed, or the code contradicts the doc), it is a `fail` and follows the ticket rules.
+- Ask about flags once at the end of the run, with the other findings, and raise a ticket only if the user asks for one.
 
 ## Drafting a fix after a failed run
 
