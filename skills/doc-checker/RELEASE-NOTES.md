@@ -2,6 +2,12 @@
 
 Newest first. The skill's version is in `metadata.version` in [SKILL.md](SKILL.md). Each release is tagged `doc-checker-v<version>` in the skills repo.
 
+## 0.1.2
+
+- Ticket acceptance criteria no longer say "format check passes" or "S1 to S12 pass", which a builder without this skill cannot check. Tickets now write each check out in full: the required frontmatter fields and headings for the doc type, one checkbox per style finding with its line and corrected text, and the style rule tests as plain questions for any new prose. See [tickets](references/tickets.md#self-contained-checks).
+- The ticket's Goal names the docs repo (`owner/name`), the docs root, the doc's path from the repo root and the commit the diff was made against. A new first acceptance item says to make the changes by hand from the findings if the diff no longer applies.
+- Acceptance criteria no longer include "after the PR merges" items, which a builder could never finish. Moving the ticket to Done is left to whoever merges, and stamping `last_verified` and `verified_commit` is left to the next `audit`. Both are noted in Additional context.
+
 ## 0.1.1
 
 - `audit` no longer pauses between docs to ask whether to continue. Only the documented gates (docs repo confirmation, scope over 10 docs, test site confirmation, sign-in, tickets, stamping) stop the run.

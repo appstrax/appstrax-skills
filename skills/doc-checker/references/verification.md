@@ -30,4 +30,4 @@ A doc that fails is not stamped, so its old date stays and it shows as stale unt
 
 - `status` lists docs with no `last_verified`, or one more than 14 days old, as stale.
 - `audit --stale` selects those same docs.
-- A ticket's acceptance items still tell whoever resolves it to update both fields after the fix merges, for docs that failed.
+- Tickets never ask whoever resolves them to set either field. A fixed doc is stamped by the next `audit` it passes.

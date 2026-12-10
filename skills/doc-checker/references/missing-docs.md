@@ -32,8 +32,8 @@ In area mode, cap the walk (about 20 pages) and report what was not covered. A p
 
 ## Ticket content
 
-- **Goal:** the feature, the docs to add (path, type and slug for each), and what a reader can do after.
+- **Goal:** the feature, the docs to add (path from the docs repo root, type and slug for each), and what a reader can do after. Name the docs repo, docs root and base commit as in [tickets](tickets.md).
 - **Description:** what is new, with evidence (browser-run notes and code references).
-- **Acceptance criteria:** each drafted doc as a complete file in a code block, the navigation and placement diffs, the related-link diffs, the format and style checks passing on every drafted doc, and the standard items in [tickets](tickets.md).
+- **Acceptance criteria:** each drafted doc as a complete file in a code block, the navigation and placement diffs, the related-link diffs, the structure and new-prose checks for every drafted doc written out as in [self-contained checks](tickets.md#self-contained-checks), and the standard acceptance items in [tickets](tickets.md).
 - **Testing & verification:** how to build or preview the docs platform, the page path to open, and what to confirm there (including that each new page shows up under its group in the navigation), as in "Testing a doc change" in [tickets](tickets.md). Test the doc on the docs platform, not on the platform it describes.
-- **Additional context:** the group each doc was placed in and why, any new group proposed, the code PR (change mode), proposed `relates_to` entries, warning rule notes, unseen steps, and whether the coverage filter was skipped or the walk was capped.
+- **Additional context:** the group each doc was placed in and why, any new group proposed, the code PR (change mode), proposed `relates_to` entries, warning rule notes, unseen steps, whether the coverage filter was skipped or the walk was capped, and the after-merge paragraph from [tickets](tickets.md).

@@ -3,7 +3,7 @@ name: doc-checker
 description: Check documentation against code. Use when the user runs /doc-checker to format- and style-check docs, audit existing docs in a browser against a test site, check open pull requests for docs drift and missing docs, or set up and report on that process. Raises Cadence tickets; edits only a passing doc's verification dates; never edits code.
 argument-hint: "format [path] | audit [file/folder] | pr-review [PR] | status | setup"
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Doc checker
