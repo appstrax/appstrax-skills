@@ -6,7 +6,20 @@ Show findings and ask the user before raising or updating tickets.
 
 ## Where tickets go
 
-The Cadence project and the **backlog lane** are chosen during [setup](setup.md) or at the start of the run: confirm them with the user, never guess. Call `whoami` first; the agent needs `tickets:write` and `comments:write`. Read the project's `ticketTemplate` with `get_project` and write descriptions in its shape. New tickets go in the backlog lane. Do not set a sprint unless the project uses sprints and the user says to. Never move a ticket to Done.
+The Cadence project and the **backlog lane** are chosen during [setup](setup.md) or at the start of the run: confirm them with the user, never guess. Call `whoami` first; the agent needs `tickets:write` and `comments:write`. Read the project's `ticketTemplate` with `get_project` and write descriptions in its shape. New tickets go in the backlog lane. Never move a ticket to Done.
+
+### Sprint: active sprint, else the backlog
+
+Every new ticket (doc and missing-docs) goes in the project's **active sprint** when there is one, and in the **backlog** (no sprint) when there is not. This is the skill's fixed rule, so do not ask which sprint to use. For doc-checker tickets it takes the place of the `cadence` skill's own sprint question when creating. Resolve it fresh at ticket time, once per run, never from an earlier run:
+
+1. `get_project`. If `sprintsEnabled` is `false`, use the backlog.
+2. Otherwise `list_sprints` and take the one sprint that is running: started and not completed, including one past its end date that is still open (overrunning). A project runs at most one at a time. Planned, queued or held sprints that have not started do not count.
+3. If one is running, set its `sprintId` on `create_ticket`. If none is, leave the sprint out, so the ticket goes to the backlog.
+4. If `list_sprints` fails, say so and use the backlog. Never guess or invent a sprint id.
+
+Show the sprint (its name) or "backlog" with the findings when asking to raise tickets, and in the final report for each ticket.
+
+The sprint is separate from the lane: "backlog lane" in this file is a swimlane, and a ticket in the active sprint still starts in the backlog lane. Dedupe uses the lane, not the sprint, so it is unchanged. Updating an existing ticket never changes its sprint.
 
 ## One ticket per doc per run
 
