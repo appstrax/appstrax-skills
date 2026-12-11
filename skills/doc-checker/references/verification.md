@@ -11,7 +11,7 @@ The doc's own frontmatter is the record of when it was last checked. The skill k
 
 ## When to write
 
-Only when a doc **passes every check in this run**: format, style, alignment, and a browser run that came back `pass`. Never when:
+Only when a doc **passes every check in this run**: structure, style, alignment, and a browser run that came back `pass`. Never when:
 
 - any check failed, or a ticket was raised or updated for the doc
 - the browser run was `blocked` or `not_run`

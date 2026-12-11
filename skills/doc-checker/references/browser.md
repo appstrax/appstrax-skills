@@ -1,6 +1,6 @@
 # Browser runs
 
-Alignment against the live product is checked in a browser on a **test site**. The browser run is **never skipped**, except when no browser tool is available (see Tools). A doc that failed style still gets its browser run. Nothing else is a reason to skip it: a missing preview URL or a page that won't load is `blocked`, recorded as an issue, and the run continues. An expired sign-in is a missing sign-in, which stops the run once for the user to sign in.
+Alignment against the live product is checked in a browser on a **test site**. The browser run is **never skipped**, except when no browser tool is available (see Tools). A doc that failed structure or style still gets its browser run, following its restructure draft when it has one ([format check](format-check.md#restructure-draft)). Nothing else is a reason to skip it: a missing preview URL or a page that won't load is `blocked`, recorded as an issue, and the run continues. An expired sign-in is a missing sign-in, which stops the run once for the user to sign in.
 
 ## Tools
 
@@ -39,7 +39,7 @@ If a doc has `requires_role`, tell the user which role to sign in as before runn
 
 ### Expiry
 
-If a run lands on a login page, that is a missing sign-in. Ask the user to sign in again, once, then resume the interrupted doc from the start of its steps. Do not record it as `blocked`. A `blocked` doc never raises a ticket and is never marked passing.
+If a run lands on a login page, that is a missing sign-in. Ask the user to sign in again, once, then resume the interrupted doc from the start of its steps. Do not record it as `blocked`. A `blocked` browser run raises no content findings and the doc is never marked passing. Its structure and style findings still go in its ticket ([tickets](tickets.md)).
 
 ## Alignment check by type
 
@@ -72,4 +72,5 @@ A **flag** is a mismatch that does not stop a reader from doing the task. It is 
 
 - **Small drift:** draft targeted edits.
 - **Total drift (such as a UI overhaul):** re-explore the new flow and draft a rewrite of the affected section, keeping slug, goal and links. Flag stale screenshots and related explanation docs.
-- Self-check: the doc with the fix applied must pass the format check and break no style error rule.
+- Fold the fix into the doc's one diff with its structure and style fixes ([audit](audit.md#combine)).
+- Self-check: the doc with the whole fix applied must pass the structure check and break no style error rule.

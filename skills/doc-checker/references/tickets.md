@@ -8,22 +8,26 @@ Show findings and ask the user before raising or updating tickets.
 
 The Cadence project and the **backlog lane** are chosen during [setup](setup.md) or at the start of the run: confirm them with the user, never guess. Call `whoami` first; the agent needs `tickets:write` and `comments:write`. Read the project's `ticketTemplate` with `get_project` and write descriptions in its shape. New tickets go in the backlog lane. Do not set a sprint unless the project uses sprints and the user says to. Never move a ticket to Done.
 
+## One ticket per doc per run
+
+A run raises **one ticket per failing doc**, covering every finding for it: structure, style and content (alignment and browser). Never split one doc's findings across tickets, and never raise one ticket per check.
+
 | Kind | Type |
 |---|---|
-| Drift fix | `task` |
-| Doc factually wrong | `bug` |
+| Any content finding: the doc is factually wrong (code contradicts it, or a step fails in the browser) | `bug` |
+| Structure, style or drift fixes only | `task` |
 | Missing docs | `story` |
 | Needs investigation before a fix can be drafted | `spike` |
 
 ## Title
 
-Every doc ticket title starts with `[<slug>]`, the doc's `slug` from its frontmatter: `[add-a-loyalty-amount] Reformat how-to`. A missing-docs ticket starts with `[missing]` and the proposed slug: `[missing] [loyalty-limits] Add docs`.
+Every doc ticket title starts with `[<slug>]`, the doc's `slug` from its frontmatter, or the slug the user gave during the [questions](format-check.md#questions) when it was missing. Then name the parts that failed, in this order: `Fix structure, style and content`, `Fix structure and style`, `Fix style and content`, `Fix structure`, `Fix style`, `Fix content`. For example: `[add-a-route] Fix structure, style and content`. A missing-docs ticket starts with `[missing]` and the proposed slug: `[missing] [loyalty-limits] Add docs`.
 
 ## Description (project template headings, in order)
 
 - **Goal:** where to work and what the fix achieves: the docs repo as `<owner/name>` (from the `origin` remote of `DOC_CHECKER_DOCS_REPO`), the docs root, the doc's path from the repo root, its type, and the docs repo commit the diff was made against (its `HEAD` when the check ran; say so if the doc had uncommitted changes).
-- **Description:** what failed, with evidence (browser-run notes or code references). Each style finding gives its rule ID, line, exact text and corrected text.
-- **Acceptance criteria:** the proposed fix as a diff, then the checks written out as described in "Self-contained checks" below, and always these items, in this order:
+- **Description:** what failed, grouped under **Structure**, **Style** and **Content**, leaving out any group with no findings. Structure findings name the exact field, heading or link. Each style finding gives its rule ID, location (line, or the draft's section when structure failed), exact text and corrected text. Each content finding quotes the doc line and the browser result or code reference. List the user's answers to the [questions](format-check.md#questions) the fix relies on, and any open `TODO:` items. If the browser run was `blocked`, say so and why.
+- **Acceptance criteria:** the proposed fix as **one diff** covering every finding, then the checks written out as described in "Self-contained checks" below, and always these items, in this order:
   - `- [ ] Apply the fix. If the diff no longer applies because the doc changed after <commit>, make the same changes by hand from the findings in the Description.`
   - `- [ ] Verify the doc on the docs platform: build or preview the docs and open the page. Do not test it on the platform the doc describes.`
   - `- [ ] Create a PR in the docs repo with this fix and link it to this ticket.`
@@ -45,9 +49,11 @@ Whoever builds the ticket may not have this skill. They cannot look up rule IDs,
   - each required `##` heading, exactly as written, in order, and that there are no other `##` headings except the optional ones the spec allows (name them);
   - that every relative link in `## Prerequisites`, `## Related` and `## Next steps` points at a file that exists under the docs root (give the docs root path).
 
-  Include this for a reformat or a new doc. For any other ticket, one line is enough: "The frontmatter fields and `##` headings are unchanged."
-- **Style findings.** One checkbox per finding: the line, the exact text and the corrected text, with the rule name. For example: `- [ ] Line 14: "color" → "colour" (S1 British spelling)`.
-- **New prose.** When the fix adds or rewrites prose (a reformat, a content fix or a new doc), add one checkbox: "The new or changed text passes each of these tests". Under it, list the [style guide](style-guide.md) error rules as plain questions, copying each rule's test and its Don't and Do example, and write out the Terms and Avoid lists for S6 and S12. Leave out rules that cannot apply to the text, such as S3 and S4 when it has no numbered steps.
+  Include this when structure failed or for a new doc. For any other ticket, one line is enough: "The frontmatter fields and `##` headings are unchanged."
+- **Style findings.** One checkbox per finding: the location, the exact text and the corrected text, with the rule name. For example: `- [ ] Line 14: "color" → "colour" (S1 British spelling)`, or when structure failed, `- [ ] Steps section: "color" → "colour" (S1 British spelling)`.
+- **Content findings.** One checkbox per finding: the doc text as it is and what it must say instead, with the evidence in brackets. For example: `- [ ] Step 3: "Open **Settings › Routes**" → "Open **Admin › Routing**" (seen on the test site)`.
+- **Open `TODO:` items.** One checkbox per item the user could not answer: `- [ ] Replace the TODO in <section> with <what is needed>`.
+- **New prose.** When the fix adds or rewrites prose (a restructure, a content fix or a new doc), add one checkbox: "The new or changed text passes each of these tests". Under it, list the [style guide](style-guide.md) error rules as plain questions, copying each rule's test and its Don't and Do example, and write out the Terms and Avoid lists for S6 and S12. Leave out rules that cannot apply to the text, such as S3 and S4 when it has no numbered steps.
 
 Under **Testing & verification**, you may add: "If the `doc-checker` skill is installed, `/doc-checker format <path>` should report structure `pass` and style `pass`. Do not raise tickets from that run." This is a shortcut only: the checkboxes above must be enough without it.
 
@@ -73,9 +79,9 @@ Only tickets in the **backlog lane** count. A ticket in any other lane is ignore
 
 Then:
 
-- **Backlog ticket found:** it's a duplicate. Don't create one. If the run found something new, update it with `update_ticket` (send the last-read `version`) and add a comment saying what changed. If nothing is new, leave it alone.
+- **Backlog ticket found:** it's a duplicate. Don't create one. If the run found something new, update it with `update_ticket` (send the last-read `version`): merge the new findings into its groups, replace the diff with one covering them all, update the title and type if the failed parts changed, and add a comment saying what changed. If nothing is new, leave it alone.
 - **None found:** create the ticket, even if one for the same doc is already in progress, in review or done.
-- One backlog ticket per doc, whatever the kind (format, style or content).
+- One backlog ticket per doc, holding every kind of finding (structure, style and content).
 
 ## Dedupe a missing-docs ticket
 
@@ -97,5 +103,5 @@ The checker must not invent work.
 - Only error rules (S1 to S12) can fail the style check. Warning rules never raise or reopen a ticket.
 - Never raise or reopen a ticket for optional items, recommendations, tone or length.
 - A content ticket needs evidence: a statement the code contradicts, or a documented step that fails in a browser run. Quote the doc line and the code or run result.
-- A `blocked` doc raises nothing.
+- A `blocked` browser run raises no content findings. The doc's structure and style findings from the same run still go in its ticket, with the browser run listed as `blocked`.
 - If no check fails, report the doc as passing and stop.

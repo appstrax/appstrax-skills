@@ -8,8 +8,8 @@ Agent skill that checks documentation against code, using a browser on a test si
 
 | Command | Does |
 | --- | --- |
-| `/doc-checker format [path]` | Structure check, then style check, on all docs or the path. No browser. A doc's structure must pass before it can be audited or checked. |
-| `/doc-checker audit [file/folder]` | Format gate, style check, code alignment and a browser run for each doc, then a search for missing docs in that area. |
+| `/doc-checker format [path]` | Structure check, questions where the fix needs your input, then style check, on all docs or the path. One ticket per failing doc covering both. No browser. |
+| `/doc-checker audit [file/folder]` | The same as `format`, plus code alignment and a browser run for each doc, then a search for missing docs in that area. Every issue for a doc is found in one run and goes in one ticket. |
 | `/doc-checker pr-review [PR]` | Reviews a PR for docs drift and missing docs. With no argument it lists open PRs and asks which to check. |
 | `/doc-checker status` | Read-only report built live from a format check, each doc's `last_verified`, and Cadence tickets. |
 | `/doc-checker setup` | Verifies the docs repo, Cadence, browser, test site and `gh` access. |
@@ -45,7 +45,7 @@ Plain Markdown with frontmatter (`doc_type`, `slug`, `title`, `relates_to`) and 
 
 ## Stateless
 
-The skill keeps no results, state or script files. Every run checks fresh. The only files it writes are the doc stamps and the `.doc-checker.env` settings file, both after asking. The settings file is excluded from git locally (in `.git/info/exclude`) and is never part of your codebase. Cadence records what was raised, and each doc's `last_verified` and `verified_commit` record when it last passed.
+The skill keeps no results, state or script files. Every run checks fresh. The only files it writes are the doc stamps, the `.doc-checker.env` settings file and the `DOC_CHECKER.md` rules file, all after asking. The settings file and the rules file are excluded from git locally (in `.git/info/exclude`) and are never part of your codebase. `DOC_CHECKER.md` holds your codebase's local rules and cannot override the skill's own rules. Cadence records what was raised, and each doc's `last_verified` and `verified_commit` record when it last passed.
 
 ## Limitations
 

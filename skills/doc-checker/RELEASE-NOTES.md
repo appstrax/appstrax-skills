@@ -2,6 +2,23 @@
 
 Newest first. The skill's version is in `metadata.version` in [SKILL.md](SKILL.md). Each release is tagged `doc-checker-v<version>` in the skills repo.
 
+## 0.2.0
+
+Every issue in a doc is now found in one run and raised in one ticket.
+
+- **Structure is no longer a gate.** `audit` and `pr-review` no longer refuse a doc that fails structure and send you to `format`. Every doc goes through structure, style and (in `audit` and `pr-review`) the browser run in the same pass.
+- **Questions for the fix.** When structure fails, the skill asks for what the fix needs that only you can decide: confirming the type, a missing slug, where stray content goes, what an empty required section should say. It asks once, in one batch for every doc in scope, with a suggestion for each. Anything left unanswered becomes a `TODO:` on the ticket.
+- **Style runs on the restructure draft.** A doc that fails structure is still style-checked, on the draft built from your answers, so the findings match the proposed text. Those findings cite the section instead of a line number. The style check can also ask when the right fix depends on meaning, and still leaves out anything it is unsure breaks a rule.
+- **`audit` runs in two phases.** Phase 1 is the desk check for every doc, with the questions answered up front. Phase 2 is sign-in and the browser run for every doc, with no pauses for questions.
+- **One ticket per doc.** Structure, style and content findings go in one ticket, with one combined diff and a checkbox group for each. The title names the failed parts, for example `[add-a-route] Fix structure, style and content`. The type is `bug` when content is wrong, otherwise `task`. The separate reformat and `Fix style errors` tickets are gone.
+- A blocked browser run no longer holds back a doc's structure and style findings: they are still ticketed, with the browser part listed as `blocked`.
+
+## 0.1.3
+
+- `setup` offers a local rules file, `DOC_CHECKER.md`, in the working folder. It is created after asking from a starter template, excluded from git locally, and never overwritten. It holds this codebase's rules only (docs conventions, paths to skip, ticket criteria, test site notes). Settings stay in `.doc-checker.env`.
+- The rules file adds rules but cannot override the skill's own rules. A conflicting rule is reported, not followed.
+- Setup check 2a reports whether the rules file exists, is excluded and is untracked. A missing file does not block any command.
+
 ## 0.1.2
 
 - Ticket acceptance criteria no longer say "format check passes" or "S1 to S12 pass", which a builder without this skill cannot check. Tickets now write each check out in full: the required frontmatter fields and headings for the doc type, one checkbox per style finding with its line and corrected text, and the style rule tests as plain questions for any new prose. See [tickets](references/tickets.md#self-contained-checks).

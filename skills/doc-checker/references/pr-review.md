@@ -13,8 +13,8 @@
 ### Code PR (in a code repo)
 
 1. **Find affected docs.** Match changed files against each doc's `relates_to`, on both repo and path.
-2. **Format gate.** Run the [format check](format-check.md) on each affected doc now. If it fails, list it under "needs `/doc-checker format`".
-3. **Style check**, then the **alignment check** ([browser](browser.md)).
+2. **Desk check.** Run the [desk check](format-check.md#desk-check) on each affected doc: structure check, restructure draft, style check. Structure is not a gate. Ask the questions for every affected doc in one batch before any browser run, as in [audit](audit.md).
+3. **Alignment check and browser run** ([browser](browser.md)), following the restructure draft when the doc has one. Fold its findings into the doc's one diff, as in [audit](audit.md#combine).
    - **Merged PR:** run the browser on the test site after the change has deployed. This is the old merge flow.
    - **Open PR:** the PR is not on the test site, so ask the user for a preview or test URL that has the PR's changes, and run the browser there. If they have none, the browser run is `blocked`, not skipped: say so in the summary, still report what reading the diff and the code shows, and mark those findings "not seen in browser". Such docs are never marked passing.
 4. **Drift ahead of time.** For an open PR, list docs that will drift if it merges, linking the PR. This is report-only and raises no ticket until the PR is merged, unless the user asks.
@@ -22,7 +22,7 @@
 
 ### Docs PR (in the docs repo)
 
-1. Check each changed doc as it is in the PR: format, then style.
+1. Check each changed doc as it is in the PR: structure, then style. Style runs even when structure fails. Ask no questions here: report what fails.
 2. If the PR already fixes an existing finding for that doc, raise no ticket. Say so.
 3. If it leaves a finding open, add it as a comment on the PR or the linked ticket, not a new ticket.
 
@@ -32,7 +32,7 @@ Before raising anything for a doc, check for an open docs PR touching it. A tick
 
 ## Tickets
 
-Show findings and ask before raising. Raise and dedupe as in [tickets](tickets.md). Every ticket links the code PR.
+Show findings and ask before raising. Each failing doc gets one ticket covering its structure, style and content findings. Raise and dedupe as in [tickets](tickets.md). Every ticket links the code PR.
 
 ## Stamp
 
